@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* 参考サイト（ARCH.）から抽出したデザイントークン */
+@theme {
+  --color-navy: #000f41;
+  --color-accent: #f2ff82; /* 既定のアクセント。推し色で上書きされる */
+  --color-blue: #204ce5;
+  --color-mist: #f4f4f4;
+  --color-line: #d0d5d2;
+  --color-muted: #4e4b66;
+  --color-tint-1: #e6ebff;
+  --color-tint-2: #dde3f5;
+  --font-sans: "DM Sans", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 22px;
+  --radius-hero: 28px;
+}
+
+@layer base {
+  body {
+    @apply bg-mist font-sans text-navy antialiased;
+  }
+  button {
+    @apply cursor-pointer;
+  }
+}
+
+@layer components {
+  /* 小さな大文字ラベル */
+  .eyebrow {
+    @apply text-[11px] font-extrabold tracking-[0.08em] uppercase;
+  }
+  /* 画面タイトル：大文字・極太・詰めた字間 */
+  .display {
+    @apply text-[34px] leading-none font-extrabold tracking-[-0.02em] uppercase;
+  }
+  .chip {
+    @apply h-9 shrink-0 rounded-full px-3.5 text-[13px] font-bold whitespace-nowrap transition-colors;
+  }
+  .icon-btn {
+    @apply flex size-11 items-center justify-center rounded-full;
+  }
+}
