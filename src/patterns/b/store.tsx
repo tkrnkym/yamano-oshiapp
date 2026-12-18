@@ -26,6 +26,8 @@ type Store = {
   go: (name: ScreenName, param?: string) => void
   tab: (name: ScreenName) => void
   back: () => void
+  /** 履歴を積まずに今の画面を差し替える */
+  replace: (name: ScreenName, param?: string) => void
   data: Data
   update: (fn: (d: Data) => Data) => void
   toast: string | null
@@ -51,6 +53,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setSheet(null)
     setStack([{ name }])
   }, [])
+  const replace = useCallback((name: ScreenName, param?: string) => {
+    setSheet(null)
+    setStack((s) => [...s.slice(0, -1), { name, param }])
+  }, [])
   const back = useCallback(() => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)), [])
   const update = useCallback((fn: (d: Data) => Data) => setData(fn), [])
   const notify = useCallback((msg: string) => {
@@ -66,6 +72,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       go,
       tab,
       back,
+      replace,
       data,
       update,
       toast,
@@ -73,7 +80,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       sheet,
       setSheet,
     }),
-    [stack, go, tab, back, data, update, toast, notify, sheet],
+    [stack, go, tab, back, replace, data, update, toast, notify, sheet],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

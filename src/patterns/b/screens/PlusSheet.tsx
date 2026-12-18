@@ -11,9 +11,9 @@ export function PlusSheet() {
   const close = () => setSheet(null)
   if (expense) return <AddExpense onClose={close} />
   const items: { label: string; sub: string; icon: IconName; bg: string; fg: string; act: () => void }[] = [
-    { label: '予定', sub: 'ライブ・イベント・遠征', icon: 'calendar', bg: '#FDF0E1', fg: '#E08A1E', act: () => go('calendar') },
-    { label: 'グッズ', sub: '手に入れたグッズを登録', icon: 'bag', bg: '#FCE3EA', fg: '#E0517A', act: () => go('goods') },
-    { label: '交換', sub: 'グッズを選んで交換に出す', icon: 'swap', bg: '#EEE6FB', fg: '#8A62D6', act: () => go('goods', 'トレカ') },
+    { label: '予定', sub: 'ライブ・イベント・遠征', icon: 'calendar', bg: '#FDF0E1', fg: '#E08A1E', act: () => go('calendar', 'new') },
+    { label: 'グッズ', sub: '手に入れたグッズを登録', icon: 'bag', bg: '#FCE3EA', fg: '#E0517A', act: () => go('goods', 'new') },
+    { label: '交換', sub: 'グッズを選んで交換に出す', icon: 'swap', bg: '#EEE6FB', fg: '#8A62D6', act: () => go('goods', 'トレカ:select') },
     { label: '支出', sub: 'チケット・グッズ・遠征費', icon: 'wallet', bg: '#DDF5EC', fg: '#20A374', act: () => setExpense(true) },
     { label: '記録', sub: 'セトリと感想を残す', icon: 'note', bg: '#E2F0FB', fg: '#3484D0', act: () => go('record', 'new') },
   ]

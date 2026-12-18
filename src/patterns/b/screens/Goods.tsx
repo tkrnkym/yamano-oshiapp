@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { GoodsArt } from '../components/GoodsArt'
 import { Icon } from '../components/Icon'
 import { Card, Chips, Field, PrimaryBtn, Sheet, SubHeader } from '../components/ui'
-import { itemLabel, KINDS, memberColor, type Goods as GoodsT, type Item, type Kind, type Listing, type Method } from '../data'
+import { inputCls } from '../components/styles'
+import { itemLabel, KINDS, memberColor, MEMBERS, type Goods as GoodsT, type Item, type Kind, type Listing, type Method } from '../data'
 import { useStore } from '../store'
 
 const STATUS_LABEL = { own: '所持', listed: '募集中', trading: '取引中' } as const
@@ -14,17 +15,27 @@ const STATUS_CLS = {
 
 export function Goods() {
   const { route, data } = useStore()
-  const kind = route.param as Kind | undefined
-  return kind ? <GoodsList kind={kind} /> : <GoodsTop data={data.goods} />
+  // param は「種類」または「種類:select」（＋メニューの交換から来たとき）
+  const [kind, mode] = (route.param ?? '').split(':') as [Kind | '', string?]
+  if (route.param === 'new') return <GoodsTop data={data.goods} adding />
+  return kind ? <GoodsList kind={kind} select={mode === 'select'} /> : <GoodsTop data={data.goods} />
 }
 
 /** 資料 p.13 のとおり、まず種類別のカードを並べる */
-function GoodsTop({ data }: { data: GoodsT[] }) {
+function GoodsTop({ data, adding: initial = false }: { data: GoodsT[]; adding?: boolean }) {
   const { go } = useStore()
+  const [adding, setAdding] = useState(initial)
   const total = data.reduce((n, g) => n + g.count, 0)
   return (
     <div className="pb-32">
-      <SubHeader title="グッズ管理" />
+      <SubHeader
+        title="グッズ管理"
+        right={
+          <button onClick={() => setAdding(true)} className="mr-2 flex h-9 items-center gap-1 rounded-full bg-bp-strong px-3.5 text-[13px] font-bold text-white">
+            <Icon name="plus" size={16} stroke={2.6} /> 登録
+          </button>
+        }
+      />
       <div className="px-5">
         <p className="text-[13px] text-bp-sub">登録しているグッズ {total}点</p>
         <div className="mt-3 grid grid-cols-2 gap-3">
@@ -59,16 +70,17 @@ function GoodsTop({ data }: { data: GoodsT[] }) {
           </Card>
         </button>
       </div>
+      {adding && <AddGoods onClose={() => setAdding(false)} />}
     </div>
   )
 }
 
-function GoodsList({ kind }: { kind: Kind }) {
+function GoodsList({ kind, select = false }: { kind: Kind; select?: boolean }) {
   const { data, update } = useStore()
   const meta = KINDS.find((k) => k.kind === kind)!
   const oshis = ['すべて', ...Array.from(new Set(data.goods.filter((g) => g.kind === kind).map((g) => g.oshi)))] as const
   const [oshi, setOshi] = useState<string>('すべて')
-  const [selecting, setSelecting] = useState(false)
+  const [selecting, setSelecting] = useState(select)
   const [picked, setPicked] = useState<string[]>([])
   const [posting, setPosting] = useState(false)
   const list = data.goods.filter((g) => g.kind === kind && (oshi === 'すべて' || g.oshi === oshi))
@@ -282,3 +294,87 @@ function PostSheet({ goods, onClose, onDone }: { goods: GoodsT[]; onClose: () =>
   )
 }
 
+
+/** 手に入れたグッズの登録。数は同じものをまとめて数える */
+function AddGoods({ onClose }: { onClose: () => void }) {
+  const { update, notify, replace, go, route } = useStore()
+  const close = () => {
+    onClose()
+    // ＋メニューから開いたフォームは、閉じたら一覧の入口に戻す
+    if (route.param === 'new') replace('goods')
+  }
+  const [kind, setKind] = useState<Kind>('トレカ')
+  const [oshi, setOshi] = useState('ハル')
+  const [name, setName] = useState('')
+  const [series, setSeries] = useState('TOUR 2027')
+  const [count, setCount] = useState(1)
+  const unit = KINDS.find((k) => k.kind === kind)!.unit
+  const save = () => {
+    update((d) => ({
+      ...d,
+      goods: [...d.goods, { id: `g-${Date.now()}`, kind, oshi, name: name || kind, series: series || '未設定', count, status: 'own' }],
+    }))
+    notify(`${oshi} ${name || kind} を${count}${unit}登録しました`)
+    onClose()
+    if (route.param === 'new') replace('goods', kind)
+    else go('goods', kind)
+  }
+  return (
+    <Sheet title="グッズを登録" onClose={close}>
+      <Field label="種類">
+        <div className="flex flex-wrap gap-2">
+          {KINDS.map((k) => (
+            <button
+              key={k.kind}
+              onClick={() => setKind(k.kind)}
+              aria-pressed={k.kind === kind}
+              className={`h-9 rounded-full border px-3.5 text-[13px] font-bold ${k.kind === kind ? 'border-bp-strong bg-bp-soft text-bp-strong' : 'border-bp-line bg-white text-bp-sub'}`}
+            >
+              {k.label}
+            </button>
+          ))}
+        </div>
+      </Field>
+      <Field label="推し">
+        <div className="flex flex-wrap gap-2">
+          {MEMBERS.map((m) => (
+            <button
+              key={m.name}
+              onClick={() => setOshi(m.name)}
+              aria-pressed={m.name === oshi}
+              className={`flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-bold ${m.name === oshi ? 'border-bp-strong bg-bp-soft text-bp-strong' : 'border-bp-line bg-white text-bp-sub'}`}
+            >
+              <span className="size-2.5 rounded-full" style={{ background: m.color }} />
+              {m.name}
+            </button>
+          ))}
+        </div>
+      </Field>
+      <div className="mb-4 flex items-center gap-3 rounded-2xl bg-bp-bg p-3">
+        <GoodsArt kind={kind} color={memberColor(oshi)} size={52} />
+        <p className="text-[13px] text-bp-sub">推し名・種類・シリーズは、交換に出すときのタグになります</p>
+      </div>
+      <Field label="名前" input>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="例：トレカ C" className={inputCls} />
+      </Field>
+      <Field label="シリーズ" input>
+        <input value={series} onChange={(e) => setSeries(e.target.value)} className={inputCls} />
+      </Field>
+      <Field label="数">
+        <div className="flex items-center gap-3">
+          <button aria-label="減らす" onClick={() => setCount((c) => Math.max(1, c - 1))} className="size-10 rounded-full bg-bp-bg text-[18px] font-bold">
+            −
+          </button>
+          <span className="w-10 text-center text-[18px] font-extrabold tabular-nums" aria-live="polite">
+            {count}
+            <span className="text-[12px] text-bp-sub">{unit}</span>
+          </span>
+          <button aria-label="増やす" onClick={() => setCount((c) => c + 1)} className="size-10 rounded-full bg-bp-soft text-[18px] font-bold text-bp-strong">
+            ＋
+          </button>
+        </div>
+      </Field>
+      <PrimaryBtn onClick={save}>登録する</PrimaryBtn>
+    </Sheet>
+  )
+}
