@@ -1,0 +1,19 @@
+import { useEffect, useState } from 'react'
+
+/** "#/a" → "a"。ハッシュが無ければ空文字 */
+function read() {
+  return window.location.hash.replace(/^#\/?/, '')
+}
+
+export function useHashRoute() {
+  const [route, setRoute] = useState(read)
+  useEffect(() => {
+    const onChange = () => {
+      setRoute(read())
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', onChange)
+    return () => window.removeEventListener('hashchange', onChange)
+  }, [])
+  return route
+}

@@ -13,11 +13,22 @@
   --font-sans: "DM Sans", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
   --radius-card: 22px;
   --radius-hero: 28px;
+
+  /* パターンB：事業計画書 p.12〜13 の画面イメージから */
+  --color-bp: #f26a92; /* メインのピンク（装飾・大きな面） */
+  --color-bp-strong: #d6336a; /* 文字・ボタン用。白文字で 4.6:1 */
+  --color-bp-soft: #fcdbe5;
+  --color-bp-bg: #fdf6f8;
+  --color-bp-ink: #3a2e3f;
+  --color-bp-sub: #756a78;
+  --color-bp-line: #f1e3e8;
+  --color-bp-violet: #7b7fe0;
+  --font-round: "M PLUS Rounded 1c", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
   body {
-    @apply bg-mist font-sans text-navy antialiased;
+    @apply font-sans antialiased;
   }
   button {
     @apply cursor-pointer;
