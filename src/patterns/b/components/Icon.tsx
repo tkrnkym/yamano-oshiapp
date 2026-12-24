@@ -32,6 +32,7 @@ const PATHS = {
   list: 'M8.5 6.5h11M8.5 12h11M8.5 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01',
   grid: 'M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z',
   more: 'M6 12h.01M12 12h.01M18 12h.01',
+  bookmark: 'M7 4.5h10v15l-5-3.6-5 3.6z',
 } as const
 
 export type IconName = keyof typeof PATHS

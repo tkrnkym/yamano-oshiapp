@@ -15,7 +15,7 @@ export const TABS = [
 
 export type TabId = (typeof TABS)[number]['id']
 
-export type ArtKind = 'news' | 'stage' | 'goods' | 'hotel' | 'magazine' | 'radio' | 'memory'
+export type ArtKind = 'news' | 'stage' | 'goods' | 'hotel' | 'magazine' | 'radio' | 'memory' | 'outfit' | 'cafe'
 
 export type FeedItem = {
   id: string

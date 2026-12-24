@@ -1,10 +1,11 @@
 import type { ArtKind } from './feed'
 
 /** タイムラインのサムネイル。写真の代わりの絵で、実在の人物は描かない */
-export function Art({ kind, color, label, className = '' }: { kind: ArtKind; color: string; label: string; className?: string }) {
+/** square を付けると正方形（中央を切り出す）。パターンDのフィードで使う */
+export function Art({ kind, color, label, className = '', square = false }: { kind: ArtKind; color: string; label: string; className?: string; square?: boolean }) {
   const id = `g-${kind}-${color.replace('#', '')}`
   return (
-    <svg viewBox="0 0 160 120" className={className} role="img" aria-label={label} preserveAspectRatio="xMidYMid slice">
+    <svg viewBox={square ? '20 0 120 120' : '0 0 160 120'} className={className} role="img" aria-label={label} preserveAspectRatio="xMidYMid slice">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={color} stopOpacity="0.85" />
@@ -40,6 +41,12 @@ export function Art({ kind, color, label, className = '' }: { kind: ArtKind; col
             </g>
           )}
           {kind === 'hotel' && <path d="M50 78V38M50 66h60v12M110 66v-8a8 8 0 0 0-8-8H80v16M64 58a6 6 0 1 0 0-.1" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" />}
+          {kind === 'outfit' && <path d="M66 30l-14 10 7 12 6-4v38h30V48l6 4 7-12-14-10a10 10 0 0 1-28 0z" stroke="#fff" strokeWidth="4" fill="none" strokeLinejoin="round" />}
+          {kind === 'cafe' && (
+            <g stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M56 46h40v18a16 16 0 0 1-16 16h-8a16 16 0 0 1-16-16zM96 52h6a7 7 0 0 1 0 14h-6M66 28c-3 4 3 7 0 11M80 28c-3 4 3 7 0 11" />
+            </g>
+          )}
           {kind === 'magazine' && (
             <g stroke="#fff" strokeWidth="4" fill="none">
               <rect x="60" y="26" width="40" height="54" rx="3" />
@@ -48,7 +55,7 @@ export function Art({ kind, color, label, className = '' }: { kind: ArtKind; col
           )}
         </>
       )}
-      <text x="12" y={kind === 'stage' || kind === 'memory' ? 22 : 104} fontSize="12" fontWeight="800" fill="#fff" fontFamily="'M PLUS Rounded 1c', sans-serif">
+      <text x={square ? 30 : 12} y={kind === 'stage' || kind === 'memory' ? (square ? 16 : 22) : square ? 108 : 104} fontSize={square ? 8.5 : 12} fontWeight="800" fill="#fff" fontFamily="'M PLUS Rounded 1c', sans-serif">
         {label}
       </text>
     </svg>

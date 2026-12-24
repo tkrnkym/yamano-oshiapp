@@ -20,6 +20,13 @@ const patterns = [
     color: '#6B4FC8',
     points: ['配色・背景の柄を自由に変えられる', 'ホームは色つきタブ＋ギャラリー＋タイムライン', 'AIが集めた公式情報をカレンダーへ'],
   },
+  {
+    id: 'd',
+    name: 'D',
+    label: 'Cをもとに画像フィード',
+    color: '#187A65',
+    points: ['Instagramのような画像が主役の1カラム', '画像をタップで関連情報が下から出る', 'いろいろな人の投稿にいいね'],
+  },
 ]
 
 /** 最初の画面。各パターンのカードだけを置く */
@@ -27,7 +34,7 @@ export function Top() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-[#F4F4F6] px-5 py-12 font-sans text-[#1F1F24]">
       <h1 className="text-[22px] font-extrabold">推し活アプリ モック</h1>
-      <div className="mt-8 grid w-full max-w-[720px] gap-4 sm:grid-cols-2 lg:max-w-[1040px] lg:grid-cols-3">
+      <div className="mt-8 grid w-full max-w-[720px] gap-4 sm:grid-cols-2 lg:max-w-[1040px] lg:grid-cols-2 xl:max-w-[1360px] xl:grid-cols-4">
         {patterns.map((p) => (
           <a
             key={p.id}
