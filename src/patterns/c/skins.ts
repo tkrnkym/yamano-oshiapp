@@ -20,7 +20,7 @@ export const PATTERNS = [
 
 export type PatternId = (typeof PATTERNS)[number]['id']
 
-/** color はプリセットの id、または「oshi:ハル」のように推し色 */
+/** color はプリセットの id、「oshi:ハル」、「custom:#RRGGBB」のいずれか */
 export type Skin = { color: string; pattern: PatternId }
 
 export const DEFAULT_SKIN: Skin = { color: 'pink', pattern: 'dot' }
@@ -45,21 +45,58 @@ export function saveSkin(s: Skin) {
   }
 }
 
-/** 推し色からテーマを作る。濃い色は黒、淡い色は白を混ぜて作る */
-function fromOshi(hex: string) {
-  return {
-    bp: hex,
-    strong: `color-mix(in oklab, ${hex} 58%, black)`,
-    soft: `color-mix(in oklab, ${hex} 28%, white)`,
-    bg: `color-mix(in oklab, ${hex} 6%, white)`,
-    line: `color-mix(in oklab, ${hex} 16%, white)`,
-  }
+/** カラーパレットの色。白は背景と見分けられないので入れない */
+export const SWATCHES = [
+  '#E53935', '#F06292', '#FF8A65', '#FFB300', '#FDD835', '#9CCC65',
+  '#43A047', '#26A69A', '#29B6F6', '#1E88E5', '#3949AB', '#7E57C2',
+  '#AB47BC', '#8D6E63', '#B0BEC5', '#546E7A', '#37474F', '#212121',
+]
+
+/** #RGB・#RRGGBB・# なしを受け付け、#RRGGBB（大文字）にそろえる。読めなければ null */
+export function normalizeHex(input: string): string | null {
+  const v = input.trim().replace(/^#/, '')
+  if (/^[0-9a-fA-F]{3}$/.test(v)) return `#${[...v].map((c) => c + c).join('')}`.toUpperCase()
+  if (/^[0-9a-fA-F]{6}$/.test(v)) return `#${v}`.toUpperCase()
+  return null
 }
 
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+const toHex = (c: number[]) => `#${c.map((x) => Math.round(x).toString(16).padStart(2, '0')).join('')}`.toUpperCase()
+const mix = (hex: string, to: number, t: number) => toHex(rgb(hex).map((x) => x + (to - x) * t))
+
+function luminance(hex: string) {
+  const [r, g, b] = rgb(hex).map((x) => {
+    const c = x / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** 白文字とのコントラスト比 */
+export function contrastWithWhite(hex: string) {
+  return 1.05 / (luminance(hex) + 0.05)
+}
+
+/**
+ * 1色からテーマを作る。ボタン・文字用の色は、白文字で 4.5:1 になるまで黒を混ぜて濃くする。
+ * 淡い色と背景は白を混ぜて作る
+ */
+function fromHex(hex: string) {
+  let strong = hex
+  for (let t = 0.05; contrastWithWhite(strong) < 4.5 && t <= 1; t += 0.05) strong = mix(hex, 0, t)
+  return { bp: hex, strong, soft: mix(hex, 255, 0.72), bg: mix(hex, 255, 0.95), line: mix(hex, 255, 0.85) }
+}
+
+/** color はプリセットの id、「oshi:ハル」（推し色）、「custom:#RRGGBB」（自分で選んだ色） */
 export function palette(skin: Skin) {
   if (skin.color.startsWith('oshi:')) {
     const name = skin.color.slice(5)
-    return { name: `推し色（${name}）`, hex: MEMBERS.find((m) => m.name === name)?.color ?? '#F26A92', ...fromOshi(MEMBERS.find((m) => m.name === name)?.color ?? '#F26A92') }
+    const hex = MEMBERS.find((m) => m.name === name)?.color ?? '#F26A92'
+    return { name: `推し色（${name}）`, hex, ...fromHex(hex) }
+  }
+  if (skin.color.startsWith('custom:')) {
+    const hex = normalizeHex(skin.color.slice(7)) ?? '#F26A92'
+    return { name: `カスタム（${hex}）`, hex, ...fromHex(hex) }
   }
   const p = PRESETS.find((x) => x.id === skin.color) ?? PRESETS[0]
   return { ...p, hex: p.bp }

@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { Sheet } from '../b/components/ui'
 import { MEMBERS, GROUP } from '../b/data'
-import { palette, PATTERNS, PRESETS, skinStyle, type Skin } from './skins'
+import { contrastWithWhite, normalizeHex, palette, PATTERNS, PRESETS, skinStyle, SWATCHES, type Skin } from './skins'
 
 /** 着せ替え。テーマカラー（プリセットか推し色）と背景の柄を選ぶ */
 export function SkinSheet({ skin, onChange, onClose }: { skin: Skin; onChange: (s: Skin) => void; onClose: () => void }) {
@@ -30,6 +31,8 @@ export function SkinSheet({ skin, onChange, onClose }: { skin: Skin; onChange: (
           )
         })}
       </div>
+
+      <CustomColor skin={skin} onPick={(hex) => set({ color: `custom:${hex}` })} />
 
       <p className="mt-5 mb-2 text-[13px] font-bold text-bp-sub">推し色にする</p>
       <div role="radiogroup" aria-label="推し色" className="flex flex-wrap gap-2">
@@ -89,5 +92,74 @@ function Preview({ skin }: { skin: Skin }) {
         <span className="ml-auto rounded-full bg-bp-strong px-3 py-1.5 text-[11px] font-bold text-white">マッチ！</span>
       </div>
     </div>
+  )
+}
+
+/** カラーパレットから選ぶか、カラーコードを入力する */
+function CustomColor({ skin, onPick }: { skin: Skin; onPick: (hex: string) => void }) {
+  const current = skin.color.startsWith('custom:') ? skin.color.slice(7) : ''
+  const [code, setCode] = useState(current || '#')
+  const valid = normalizeHex(code)
+  const pick = (hex: string) => {
+    setCode(hex)
+    onPick(hex)
+  }
+  const p = palette(skin)
+  return (
+    <>
+      <p className="mt-5 mb-2 text-[13px] font-bold text-bp-sub">カラーパレットから選ぶ</p>
+      <div role="radiogroup" aria-label="カラーパレット" className="grid grid-cols-9 gap-1.5">
+        {SWATCHES.map((hex) => {
+          const on = current === hex
+          return (
+            <button
+              key={hex}
+              role="radio"
+              aria-checked={on}
+              aria-label={hex}
+              onClick={() => pick(hex)}
+              className={`aspect-square rounded-full border border-black/10 ${on ? 'ring-2 ring-bp-strong ring-offset-2' : ''}`}
+              style={{ background: hex }}
+            />
+          )
+        })}
+      </div>
+
+      <p className="mt-4 mb-2 text-[13px] font-bold text-bp-sub">カラーコードで指定する</p>
+      <div className="flex items-center gap-2">
+        <label className="relative size-12 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-bp-line" style={{ background: valid ?? '#FFFFFF' }}>
+          <span className="sr-only">色を選ぶ</span>
+          <input
+            type="color"
+            value={valid ?? '#F26A92'}
+            onChange={(e) => pick(e.target.value.toUpperCase())}
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
+          />
+        </label>
+        <input
+          value={code}
+          onChange={(e) => {
+            setCode(e.target.value)
+            const hex = normalizeHex(e.target.value)
+            if (hex) onPick(hex)
+          }}
+          onBlur={() => valid && setCode(valid)}
+          aria-label="カラーコード"
+          aria-invalid={code.length > 1 && !valid}
+          aria-describedby="code-help"
+          placeholder="#F26A92"
+          maxLength={7}
+          spellCheck={false}
+          className="h-12 min-w-0 flex-1 rounded-2xl border border-bp-line bg-bp-bg px-4 font-mono text-[16px] uppercase outline-none focus:border-bp-strong aria-[invalid=true]:border-[#B42A56]"
+        />
+      </div>
+      <p id="code-help" className={`mt-1.5 text-[11px] ${code.length > 1 && !valid ? 'font-bold text-[#B42A56]' : 'text-bp-sub'}`}>
+        {code.length > 1 && !valid
+          ? 'カラーコードは #F26A92 や #F69 の形で入力してください'
+          : skin.color.startsWith('custom:') && contrastWithWhite(p.hex) < 4.5
+            ? `ボタンと文字は読みやすいよう ${p.strong} に濃くして使います`
+            : '#RRGGBB か #RGB の形で入力すると、すぐに反映されます'}
+      </p>
+    </>
   )
 }
