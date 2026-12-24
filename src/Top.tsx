@@ -13,14 +13,21 @@ const patterns = [
     color: '#D6336A',
     points: ['事業計画書 p.12〜13 の画面どおり', '6機能をタイルで並べる', 'ピンク基調のかわいい見た目'],
   },
+  {
+    id: 'c',
+    name: 'C',
+    label: 'Bをもとに着せ替え',
+    color: '#6B4FC8',
+    points: ['配色・背景の柄を自由に変えられる', 'ホームは色つきタブ＋ギャラリー＋タイムライン', 'AIが集めた公式情報をカレンダーへ'],
+  },
 ]
 
-/** 最初の画面。パターンAとBのカードだけを置く */
+/** 最初の画面。各パターンのカードだけを置く */
 export function Top() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-[#F4F4F6] px-5 py-12 font-sans text-[#1F1F24]">
       <h1 className="text-[22px] font-extrabold">推し活アプリ モック</h1>
-      <div className="mt-8 grid w-full max-w-[720px] gap-4 sm:grid-cols-2">
+      <div className="mt-8 grid w-full max-w-[720px] gap-4 sm:grid-cols-2 lg:max-w-[1040px] lg:grid-cols-3">
         {patterns.map((p) => (
           <a
             key={p.id}

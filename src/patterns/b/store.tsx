@@ -34,11 +34,13 @@ type Store = {
   notify: (msg: string) => void
   sheet: GlobalSheet
   setSheet: (s: GlobalSheet) => void
+  /** 着せ替えを開く（パターンCだけが渡す） */
+  openSkin?: () => void
 }
 
 const Ctx = createContext<Store | null>(null)
 
-export function StoreProvider({ children }: { children: ReactNode }) {
+export function StoreProvider({ children, openSkin }: { children: ReactNode; openSkin?: () => void }) {
   const [stack, setStack] = useState<Route[]>([{ name: 'home' }])
   const [data, setData] = useState<Data>(INITIAL)
   const [toast, setToast] = useState<string | null>(null)
@@ -79,8 +81,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       notify,
       sheet,
       setSheet,
+      openSkin,
     }),
-    [stack, go, tab, back, replace, data, update, toast, notify, sheet],
+    [stack, go, tab, back, replace, data, update, toast, notify, sheet, openSkin],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

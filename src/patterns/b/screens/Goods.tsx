@@ -58,7 +58,7 @@ function GoodsTop({ data, adding: initial = false }: { data: GoodsT[]; adding?: 
           })}
         </div>
         <button onClick={() => go('trade')} className="mt-4 block w-full text-left">
-          <Card className="flex items-center gap-3 bg-gradient-to-r from-[#FCE3EA] to-[#EEE6FB]">
+          <Card className="flex items-center gap-3 bg-gradient-to-r from-bp-soft to-[#EEE6FB]">
             <span className="flex size-11 items-center justify-center rounded-full bg-white text-bp-strong">
               <Icon name="swap" />
             </span>

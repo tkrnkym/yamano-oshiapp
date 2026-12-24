@@ -6,7 +6,7 @@ import { useStore } from '../store'
 import { TILES } from './tiles'
 
 export function My() {
-  const { data, go } = useStore()
+  const { data, go, openSkin } = useStore()
   const [coupon, setCoupon] = useState(false)
   const goodsN = data.goods.reduce((n, g) => n + g.count, 0)
   const spent = data.expenses.reduce((n, e) => n + e.amount, 0)
@@ -17,7 +17,7 @@ export function My() {
         <h1 className="text-[22px] font-extrabold">マイページ</h1>
       </header>
       <Card className="flex items-center gap-4">
-        <span className="flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-[#F7A8C2] to-[#D6336A] text-[24px] font-extrabold text-white">ゆ</span>
+        <span className="flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-bp to-bp-strong text-[24px] font-extrabold text-white">ゆ</span>
         <div className="flex-1">
           <p className="text-[18px] font-extrabold">ゆい</p>
           <p className="mt-0.5 flex items-center gap-1 text-[12px] font-bold text-[#17705D]">
@@ -54,9 +54,26 @@ export function My() {
         ))}
       </div>
 
+      {openSkin && (
+        <>
+          <SectionTitle>着せ替え</SectionTitle>
+          <button onClick={openSkin} className="block w-full text-left">
+            <Card className="flex items-center gap-3">
+              <span className="flex gap-1" aria-hidden="true">
+                <span className="size-5 rounded-full bg-bp" />
+                <span className="size-5 rounded-full bg-bp-strong" />
+                <span className="size-5 rounded-full border border-bp-line bg-bp-soft" />
+              </span>
+              <span className="flex-1 text-[14px] font-bold">テーマカラーと背景の柄を変える</span>
+              <Icon name="next" className="text-bp-sub" />
+            </Card>
+          </button>
+        </>
+      )}
+
       <SectionTitle>会場特典</SectionTitle>
       <button onClick={() => setCoupon(true)} className="block w-full text-left">
-        <Card className="flex items-center gap-3 bg-gradient-to-r from-[#FCE3EA] to-[#FDF0E1]">
+        <Card className="flex items-center gap-3 bg-gradient-to-r from-bp-soft to-[#FDF0E1]">
           <span className="flex size-11 items-center justify-center rounded-full bg-white text-bp-strong">
             <Icon name="ticket" />
           </span>
@@ -86,7 +103,7 @@ export function My() {
       </Card>
       {coupon && (
         <Sheet title="会場特典" onClose={() => setCoupon(false)}>
-          <div className="rounded-[24px] bg-gradient-to-br from-[#F27BA0] to-[#D6336A] p-6 text-center text-white">
+          <div className="rounded-[24px] bg-gradient-to-br from-bp to-bp-strong p-6 text-center text-white">
             <p className="text-[13px] font-bold">LUMINA POP UP STORE</p>
             <p className="mt-1 text-[20px] font-extrabold">限定ステッカー 1枚</p>
             <p className="mt-4 inline-block rounded-2xl bg-white px-5 py-3 text-[28px] font-extrabold tracking-[0.2em] text-bp-ink">OSHI-1226</p>

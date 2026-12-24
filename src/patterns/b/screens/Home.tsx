@@ -26,7 +26,7 @@ export function Home() {
       {nextLive && (
         <button
           onClick={() => setSheet({ kind: 'event', id: nextLive.id })}
-          className="relative mt-2 block w-full overflow-hidden rounded-[24px] bg-gradient-to-br from-[#F27BA0] to-[#D6336A] p-5 text-left text-white"
+          className="relative mt-2 block w-full overflow-hidden rounded-[24px] bg-gradient-to-br from-bp to-bp-strong p-5 text-left text-white"
         >
           <Deco />
           <p className="relative text-[13px] font-bold">次のライブまで</p>
